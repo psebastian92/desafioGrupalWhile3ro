@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Descubrí la frase secreta</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    input {
+      width: 80%;
+      max-width: 600px;
+      padding: 12px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 1.2em;
+      background-color: #ff6f61;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+    button:hover:enabled {
+      background-color: #ff3d3d;
+    }
+    .resultado {
+      margin-top: 30px;
+      font-size: 2em;
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 20px;
+      border-radius: 12px;
+      min-height: 2em;
+    }
+    .error {
+      color: yellow;
+      font-weight: bold;
+    }
+    .correcto {
+      color: #00ff99;
+      animation: ganar 1s ease-in-out infinite alternate;
+      font-weight: 700;
+      font-size: 2em;
+    }
+    @keyframes ganar {
+      0% { transform: scale(1); text-shadow: 0 0 5px #00ff99; }
+      100% { transform: scale(1.05); text-shadow: 0 0 15px #00ff99; }
+    }
+    .frase-grande {
+      display: block;
+      font-size: 4em;
+      margin-top: 20px;
+      color: #00ff99;
+      font-weight: 900;
+      text-shadow: 0 0 10px #00ff99;
+    }
+    .mensaje-adicional {
+      margin-top: 10px;
+      font-size: 1.5em;
+      color: #e8efec;
+      font-weight: 700;
+    }
+    .mensaje-adicional span {
+      color: #ff4444;
+      font-size: 1.8em;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .incorrecto {
+      color: #ffcc00;
+      font-weight: bold;
+    }
+    /* Confetti styles */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: red;
+      opacity: 0.9;
+      z-index: 9999;
+      pointer-events: none;
+      will-change: transform;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎮 Descubran el código oculto 🎯</h1>
+  <p>Escriban el número obtenido, para revelarlo:</p>
+  <input type="text" id="entrada" placeholder="Ingresar valor a descubrir">
+  <br>
+  <button id="btn" onclick="descubrirFrase()">🔓 Revelar</button>
+
+  <div class="resultado" id="salida"></div>
+
+  <!-- Audios -->
+  <audio id="audio-correcto" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+  <audio id="audio-error" src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"></audio>
+
+  <script>
+    function descubrirFrase() {
+      const boton = document.getElementById("btn");
+      const entrada = document.getElementById("entrada").value;
+      const salida = document.getElementById("salida");
+      const audioCorrecto = document.getElementById("audio-correcto");
+      const audioError = document.getElementById("audio-error");
+
+      boton.disabled = true;
+      salida.textContent = "Analizando... 🔍";
+
+      setTimeout(() => {
+        const numeros = entrada.split(",").map(n => n.trim());
+        let resultado = "";
+
+        try {
+          for (let num of numeros) {
+            if (num === "") continue;
+            const codigo = parseInt(num);
+            if (isNaN(codigo) || codigo < 0 || codigo > 255) {
+              throw new Error(`Valor inválido: "${num}"`);
+            }
+            resultado += String.fromCharCode(codigo);
+          }
+
+          if (resultado.toUpperCase() === "TERCEROTC") {
+            audioCorrecto.play();
+            salida.innerHTML = `
+              🎉 <strong class='correcto'>¡Correcto! La frase correcta es: </strong><br>
+              <span class="frase-grande">${resultado.toUpperCase()}</span>
+              <div class="mensaje-adicional">Los queremos❤️ : sus profes</div>
+            `;
+            
+            lanzarConfetti();
+          } else {
+            salida.innerHTML = `Código revelado: <strong>${resultado}</strong><br><span class='incorrecto'>❌ Incorrecto</span>`;
+            audioError.play();
+          }
+
+        } catch (e) {
+          salida.textContent = e.message;
+          salida.classList.add("error");
+        }
+
+        boton.disabled = false;
+      }, 2500);
+    }
+
+    function lanzarConfetti() {
+      const cantidad = 100;
+      const confettis = [];
+      const colores = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
+
+      for (let i = 0; i < cantidad; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+        confetti.style.left = Math.random() * window.innerWidth + 'px';
+        confetti.style.top = '-10px';
+        confetti.style.width = (Math.random() * 8 + 4) + 'px';
+        confetti.style.height = confetti.style.width;
+        confetti.style.opacity = (Math.random() * 0.5 + 0.5).toFixed(2);
+        document.body.appendChild(confetti);
+
+        confettis.push({
+          el: confetti,
+          x: parseFloat(confetti.style.left),
+          y: -10,
+          rotation: Math.random() * 360,
+          speedY: Math.random() * 3 + 2,
+          speedX: (Math.random() - 0.5) * 2,
+          rotationSpeed: (Math.random() - 0.5) * 10
+        });
+      }
+
+      let animationId;
+
+      function animar() {
+        for (let c of confettis) {
+          c.y += c.speedY;
+          c.x += c.speedX;
+          c.rotation += c.rotationSpeed;
+
+          if (c.y > window.innerHeight) {
+            c.y = -10;
+            c.x = Math.random() * window.innerWidth;
+          }
+
+          c.el.style.transform = `translate(${c.x}px, ${c.y}px) rotate(${c.rotation}deg)`;
+        }
+        animationId = requestAnimationFrame(animar);
+      }
+
+      animar();
+
+      setTimeout(() => {
+        cancelAnimationFrame(animationId);
+        for (let c of confettis) {
+          c.el.remove();
+        }
+      }, 5000);
+    }
+  </script>
+
+</body>
+</html>
